@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Haochen Xu is a Ph.D. student in Computer Science and Engineering at Penn State, working on theoretical computer science, quantum complexity, and optimization.">
+  <meta name="theme-color" content="#fafbf9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121714" media="(prefers-color-scheme: dark)">
+  <title>Haochen Xu (徐豪辰) | Penn State</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5/400.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5/600.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5/400.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5/600.css">
+  <script>
+    /* Apply a saved light/dark choice before the page draws; otherwise follow the system setting. */
+    (function () {
+      try {
+        var t = localStorage.getItem("theme");
+        if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    /* Two palettes, same structure. Green only for headings and links;
+       mono for structure, sans for reading. Light is the default; dark follows
+       the system setting unless the visitor picks one with the toggle. */
+    :root {
+      color-scheme: light;
+      --bg:     #fafbf9;
+      --text:   #1e2520;   /* body text        — 15:1 on bg */
+      --accent: #1d6b36;   /* headings, links  — 6.3:1 */
+      --muted:  #5a675d;   /* authors, meta    — 5.7:1 */
+      --line:   #dde3de;   /* rules only */
+      --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #121714; --text: #c2ccc4; --accent: #8fd19e; --muted: #8b9a8f; --line: #28322b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #121714; --text: #c2ccc4; --accent: #8fd19e; --muted: #8b9a8f; --line: #28322b;
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--bg); }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.65 var(--sans); -webkit-font-smoothing: antialiased; }
+    ::selection { background: var(--accent); color: var(--bg); }
+
+    .wrap { max-width: 776px; margin: 0 auto; padding: 64px 28px 40px; }
+
+    header { padding-bottom: 26px; border-bottom: 1px solid var(--line); }
+    h1 {
+      margin: 0 0 10px; color: var(--accent); font-family: var(--mono);
+      font-size: clamp(1.9rem, 6vw, 2.5rem); line-height: 1.15; font-weight: 600; letter-spacing: -.02em;
+    }
+    .name-zh { margin: 0 0 8px; color: var(--muted); font-size: .95rem; }
+    .name-zh span {
+      font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
+      letter-spacing: .05em;
+    }
+    .cursor {
+      display: inline-block; width: .5em; height: .85em; margin-left: .14em; vertical-align: -.04em;
+      background: var(--accent); opacity: .85;
+      animation: blink 1.1s step-end infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    h2 { margin: 0 0 16px; color: var(--accent); font: 600 1.05rem/1.4 var(--mono); }
+    p { margin: 0 0 12px; }
+    strong { font-weight: 600; }
+    .affiliation, .authors, .year { color: var(--muted); }
+    .affiliation { line-height: 1.55; }
+
+    /* Links: muted green; hover/focus = inverse block */
+    a { color: var(--accent); text-decoration: none; border-radius: 2px; }
+    a:hover, a:focus-visible {
+      background: var(--accent); color: var(--bg);
+      -webkit-box-decoration-break: clone; box-decoration-break: clone;
+    }
+    a:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+
+    /* Bracketed mono links = navigation and paper actions */
+    .links, nav, .paper-links, footer, .year { font-family: var(--mono); }
+    .links a::before, nav a::before, .paper-links a::before { content: "["; color: var(--muted); }
+    .links a::after,  nav a::after,  .paper-links a::after  { content: "]"; color: var(--muted); }
+    .links a:hover::before, .links a:hover::after,
+    nav a:hover::before, nav a:hover::after,
+    .paper-links a:hover::before, .paper-links a:hover::after,
+    .links a:focus-visible::before, .links a:focus-visible::after,
+    nav a:focus-visible::before, nav a:focus-visible::after,
+    .paper-links a:focus-visible::before, .paper-links a:focus-visible::after { color: inherit; }
+
+    /* Links inside running text, author lists and education: dotted underline */
+    main p a, .authors a, .education a {
+      text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 3px;
+    }
+    .authors a { color: var(--text); text-decoration-color: var(--muted); }
+    main p a:hover, .authors a:hover, .education a:hover,
+    main p a:focus-visible, .authors a:focus-visible, .education a:focus-visible { text-decoration: none; color: var(--bg); }
+    .authors strong { color: var(--accent); }
+    .note { color: var(--muted); font-size: .92rem; margin: -6px 0 22px; }
+
+    /* Light/dark toggle: shows the sun in dark mode, the moon in light mode */
+    .theme-toggle {
+      margin-left: auto; display: inline-flex; align-items: center; justify-content: center;
+      width: 32px; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 6px;
+      background: transparent; color: var(--muted); cursor: pointer;
+    }
+    .theme-toggle:hover { color: var(--accent); border-color: var(--accent); }
+    .theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .theme-toggle svg { width: 17px; height: 17px; }
+    .theme-toggle .sun { display: none; }
+    :root[data-theme="dark"] .theme-toggle .sun { display: block; }
+    :root[data-theme="dark"] .theme-toggle .moon { display: none; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .theme-toggle .sun { display: block; }
+      :root:not([data-theme="light"]) .theme-toggle .moon { display: none; }
+    }
+
+    .links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 16px 0 0; font-size: .9rem; }
+    nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: .9rem; }
+
+    main section { margin: 38px 0; scroll-margin-top: 20px; }
+
+    .papers { list-style: none; margin: 0; padding: 0; }
+    .papers li { margin: 0 0 26px; }
+    .paper-title { font-weight: 600; line-height: 1.45; }
+    .authors, .venue { font-size: .95rem; line-height: 1.55; margin: 4px 0; }
+    .venue strong { color: var(--text); }
+    .paper-links { font-size: .84rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-top: 5px; }
+
+    .education { list-style: none; padding: 0; margin: 0; }
+    .education li { margin-bottom: 16px; }
+
+    footer { padding-top: 16px; border-top: 1px solid var(--line); font-size: .82rem; color: var(--muted); }
+
+    @media (max-width: 540px) {
+      body { font-size: 15px; }
+      .wrap { padding: 36px 18px 30px; }
+      main section { margin: 30px 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .cursor { animation: none; }
+    }
+    @media print {
+      html, body { background: #fff; color: #000; }
+      .wrap { padding: 0; max-width: none; }
+      nav, .cursor, .theme-toggle { display: none; }
+      h1, h2, a, strong, .affiliation, .authors, .authors a, .authors strong, .venue strong, .year, .note, footer { color: #000; }
+      header, footer { border-color: #999; }
+      .papers li { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Haochen Xu<span class="cursor" aria-hidden="true"></span></h1>
+    <p class="name-zh">Name in Chinese: <span lang="zh-Hans">徐豪辰</span></p>
+    <p class="affiliation">Ph.D. Student in Computer Science and Engineering (since Fall 2025)<br>The Pennsylvania State University</p>
+    <div class="links">
+      <a href="mailto:hpx5065@psu.edu">hpx5065@psu.edu</a>
+      <a href="https://scholar.google.com/citations?user=ooybAbcAAAAJ&amp;hl=en">Google Scholar</a>
+      <!-- Add DBLP/ORCID profile and CV links here. -->
+      <!-- Example: <a href="cv.pdf">CV</a> -->
+    </div>
+  </header>
+  <nav aria-label="Page sections">
+    <a href="#about">About</a>
+    <a href="#papers">Papers</a>
+    <a href="#education">Education</a>
+    <button class="theme-toggle" type="button" hidden>
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+    </button>
+  </nav>
+  <main>
+    <section id="about">
+      <h2>About</h2>
+      <p>I am a Ph.D. student in Computer Science and Engineering at Penn State, where I am very fortunate to be advised by Prof. <a href="https://pwu.netlify.app/">Pei Wu</a>. My research interests lie in theoretical computer science, with an emphasis on computational complexity, quantum information, and mathematical optimization.</p>
+      <p>I am particularly interested in quantum proof systems (especially <a href="https://complexityzoo.net/Complexity_Zoo:Q#qma2">QMA(2)</a> and <a href="https://complexityzoo.net/Complexity_Zoo:M#mipstar">MIP*</a>), nonlocal games, and the sum-of-squares (SoS) method.</p>
+    </section>
+    <section id="papers">
+      <h2>Papers</h2>
+      <p class="note">Authors are listed in alphabetical order (TCS convention).</p>
+      <ul class="papers">
+        <li>
+          <a class="paper-title" href="https://arxiv.org/abs/2609.11854">PureSuperQMA(exp) = BellPureSymQMA(poly) = QMA via Dimension-Free Bosonic Argmax</a>
+          <div class="authors"><a href="https://scholar.google.com/citations?user=2WZnF3cAAAAJ&amp;hl=en">William Gay</a>, <a href="https://granha.github.io/">Fernando Granha Jeronimo</a>, Lenny Liu, <a href="https://scholar.google.com/citations?user=yfrjdTIAAAAJ&amp;hl=en">Itai Leigh</a>, <a href="https://pwu.netlify.app/">Pei Wu</a>, <strong>Haochen Xu</strong></div>
+          <div class="paper-links"><a href="https://arxiv.org/abs/2609.11854">arXiv:2609.11854</a><span class="year">2026</span></div>
+        </li>
+        <li>
+          <a class="paper-title" href="https://arxiv.org/abs/2608.02590">Optimal Quantum de Finetti Theorems via Argmax Rounding</a>
+          <div class="authors"><a href="https://granha.github.io/">Fernando Granha Jeronimo</a>, <a href="https://pwu.netlify.app/">Pei Wu</a>, <strong>Haochen Xu</strong></div>
+          <div class="paper-links"><a href="https://arxiv.org/abs/2608.02590">arXiv:2608.02590</a><span class="year">2026</span></div>
+        </li>
+        <li>
+          <a class="paper-title" href="https://arxiv.org/abs/2608.02594">An Argmax Principle for Sum-of-Squares Relaxations on the Sphere</a>
+          <div class="authors"><a href="https://granha.github.io/">Fernando Granha Jeronimo</a>, <a href="https://pwu.netlify.app/">Pei Wu</a>, <strong>Haochen Xu</strong></div>
+          <div class="paper-links"><a href="https://arxiv.org/abs/2608.02594">arXiv:2608.02594</a><span class="year">2026</span></div>
+        </li>
+        <li>
+          <a class="paper-title" href="https://arxiv.org/abs/2509.20350">Nonlocal Games in the High-Noise Regime: Optimal Quantum Values and Rigidity</a>
+          <div class="authors"><a href="https://www.concordia.ca/faculty/honghao-fu.html">Honghao Fu</a>, <a href="https://tsdjh.github.io/">Minglong Qin</a>, <strong>Haochen Xu</strong>, <a href="https://penghuiyao.info/">Penghui Yao</a></div>
+          <div class="paper-links"><a href="https://arxiv.org/abs/2509.20350">arXiv:2509.20350</a><span class="year">2025</span></div>
+        </li>
+        <li>
+          <a class="paper-title" href="https://arxiv.org/abs/2312.04360">The Computational Advantage of MIP* Vanishes in the Presence of Noise</a>
+          <div class="authors"><a href="https://yangjingdong.com/">Yangjing Dong</a>, <a href="https://www.concordia.ca/faculty/honghao-fu.html">Honghao Fu</a>, <a href="https://www.mit.edu/~anandn/">Anand Natarajan</a>, <a href="https://tsdjh.github.io/">Minglong Qin</a>, <strong>Haochen Xu</strong>, <a href="https://penghuiyao.info/">Penghui Yao</a></div>
+          <div class="venue"><strong>Journal of the ACM (2025)</strong>; CCC 2024; QIP 2025</div>
+          <div class="paper-links"><a href="https://doi.org/10.1145/3760771">Journal</a><a href="https://doi.org/10.4230/LIPIcs.CCC.2024.30">Conference</a><a href="https://arxiv.org/abs/2312.04360">arXiv</a></div>
+        </li>
+      </ul>
+    </section>
+    <section id="education">
+      <h2>Education</h2>
+      <ul class="education">
+        <li><strong>The Pennsylvania State University</strong><br><span class="affiliation">Ph.D. in Computer Science and Engineering (in progress)</span></li>
+        <li><strong>University of Chinese Academy of Sciences (UCAS)</strong><br><span class="affiliation">Master's Degree in Computer Science<br>Research Institute: Institute of Software, Chinese Academy of Sciences (ISCAS)<br>Advisor: <a href="https://people.ucas.ac.cn/~0049213">Yangjia Li</a></span></li>
+        <li><strong>Tsinghua University</strong><br><span class="affiliation">Bachelor's Degree in Computer Science and Technology<br>Thesis Advisor: <a href="https://www.cs.tsinghua.edu.cn/csen/info/1312/4395.htm">Mingsheng Ying</a></span></li>
+      </ul>
+    </section>
+  </main>
+  <footer>© 2026 Haochen Xu</footer>
+</div>
+<script>
+  (function () {
+    var root = document.documentElement;
+    var btn = document.querySelector(".theme-toggle");
+    var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+    function current() {
+      var t = root.getAttribute("data-theme");
+      if (t === "light" || t === "dark") return t;
+      return mq && mq.matches ? "dark" : "light";
+    }
+    function label() {
+      var next = current() === "dark" ? "light" : "dark";
+      btn.setAttribute("aria-label", "Switch to " + next + " theme");
+      btn.title = "Switch to " + next + " theme";
+    }
+    btn.hidden = false;
+    label();
+    btn.addEventListener("click", function () {
+      var next = current() === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem("theme", next); } catch (e) {}
+      label();
+    });
+    if (mq && mq.addEventListener) mq.addEventListener("change", label);
+  })();
+</script>
+</body>
+</html>
