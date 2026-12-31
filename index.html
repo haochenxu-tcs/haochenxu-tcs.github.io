@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5/600.css">
   <script>
     /* Apply a saved light/dark choice before the page draws; otherwise follow the system setting. */
+    document.documentElement.classList.add("js");
     (function () {
       try {
         var t = localStorage.getItem("theme");
@@ -32,17 +33,19 @@
       --accent: #1d6b36;   /* headings, links  — 6.3:1 */
       --muted:  #5a675d;   /* authors, meta    — 5.7:1 */
       --line:   #dde3de;   /* rules only */
+      --line-b: #2b5e8e;   /* second research line (blue) — 6.5:1, same weight as the green */
+      --surface: #ffffff;
       --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       --mono: "IBM Plex Mono", ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
     }
     :root[data-theme="dark"] {
       color-scheme: dark;
-      --bg: #121714; --text: #c2ccc4; --accent: #8fd19e; --muted: #8b9a8f; --line: #28322b;
+      --bg: #121714; --text: #c2ccc4; --accent: #8fd19e; --muted: #8b9a8f; --line: #28322b; --line-b: #9ec3e8; --surface: #171d19;
     }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
         color-scheme: dark;
-        --bg: #121714; --text: #c2ccc4; --accent: #8fd19e; --muted: #8b9a8f; --line: #28322b;
+        --bg: #121714; --text: #c2ccc4; --accent: #8fd19e; --muted: #8b9a8f; --line: #28322b; --line-b: #9ec3e8; --surface: #171d19;
       }
     }
 
@@ -96,7 +99,7 @@
     .authors a { color: var(--text); text-decoration-color: var(--muted); }
     main p a:hover, .authors a:hover, .education a:hover,
     main p a:focus-visible, .authors a:focus-visible, .education a:focus-visible { text-decoration: none; color: var(--bg); }
-    .authors strong { color: var(--accent); }
+    .authors strong { color: var(--accent); white-space: nowrap; }
     .note { color: var(--muted); font-size: .92rem; margin: -6px 0 22px; }
 
     /* Light/dark toggle: shows the sun in dark mode, the moon in light mode */
@@ -122,14 +125,99 @@
     main section { margin: 38px 0; scroll-margin-top: 20px; }
 
     .papers { list-style: none; margin: 0; padding: 0; }
-    .papers li { margin: 0 0 26px; }
+    .papers li { position: relative; margin: 0 0 26px; padding-left: 2.7em; }
+    .num { position: absolute; left: 0; top: .16em; color: var(--muted); font: .9rem/1.45 var(--mono); }
     .paper-title { font-weight: 600; line-height: 1.45; }
+    sup, sub { line-height: 0; font-size: .72em; }
+    /* stacked super- and subscript, e.g. Π with 0 above and 2 below */
+    .supsub { display: inline-flex; flex-direction: column; vertical-align: .53em; margin-left: .05em; font-size: .62em; line-height: .95; text-align: left; }
+    .supsub sup, .supsub sub { font-size: 1em; line-height: .95; vertical-align: baseline; }
     .authors, .venue { font-size: .95rem; line-height: 1.55; margin: 4px 0; }
     .venue strong { color: var(--text); }
     .paper-links { font-size: .84rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-top: 5px; }
 
+
+    /* Research map: one block per research line. Numbers match the paper list.
+       .method = technique (tinted), .key = main result (coloured frame, larger title).
+       Solid arrow = builds on; dashed line = closely related. */
+    .map-intro { margin-bottom: 4px; }
+    .map-toggle { display: none; }   /* phones only, see the 640px block */
+    .strand { --c: var(--accent); margin-top: 28px; }
+    .strand.b { --c: var(--line-b); }
+    .strand-head { margin: 0 0 14px; line-height: 1.45; }
+    .strand-name { display: block; color: var(--c); font: 600 .92rem/1.4 var(--mono); }
+    .strand-sub { display: block; color: var(--muted); font-size: .9rem; }
+    .strand-sub .lbl { color: var(--text); }
+    .strand-body { position: relative; }
+    .flow { display: grid; grid-template-columns: 228px minmax(0, 1fr); column-gap: 44px; align-items: center; }
+    .results { display: grid; gap: 14px; }
+    .quad { display: grid; grid-template-columns: 228px minmax(0, 1fr); gap: 30px 44px; }
+    .quad #n-argmax { grid-area: 1 / 1; align-self: center; }
+    .quad #n-definetti { grid-area: 1 / 2; }
+    .quad #n-puresuper { grid-area: 2 / 1; align-self: start; }
+    .quad #n-locc { grid-area: 2 / 2; }
+    .thread-label { margin: 24px 0 10px; color: var(--muted); font: .78rem/1.4 var(--mono); }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; }
+    .node {
+      position: relative; z-index: 1; display: block; padding: 10px 13px 11px;
+      background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--c); border-radius: 4px;
+      color: var(--text); transition: opacity .15s, border-color .15s;
+    }
+    a.node:hover, a.node:focus-visible { background: var(--surface); color: var(--text); border-color: var(--c); }
+    a.node:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+    .node.method { border: 1px solid var(--c); background: color-mix(in srgb, var(--c) 8%, var(--surface)); }
+    a.node.method:hover, a.node.method:focus-visible { background: color-mix(in srgb, var(--c) 12%, var(--surface)); }
+    .node.key { padding: 13px 16px 15px; border: 1.5px solid var(--c); border-left-width: 6px; }
+    .node-kind { display: block; margin-bottom: 3px; color: var(--c); font: 600 .74rem/1.3 var(--mono); }
+    .node-head { display: flex; align-items: baseline; gap: 8px; }
+    .node-num { flex: none; color: var(--c); font: 600 .82rem/1.35 var(--mono); }
+    .node-name { flex: 1; font-weight: 600; font-size: .95rem; line-height: 1.35; }
+    .key .node-name { font-size: 1.12rem; }
+    .node-meta { flex: none; color: var(--muted); font: .74rem/1.4 var(--mono); }
+    .node-text { display: block; margin-top: 5px; color: var(--muted); font-size: .88rem; line-height: 1.45; }
+    .node-points { margin: 9px 0 0; padding: 0; list-style: none; font-size: .9rem; line-height: 1.5; }
+    .node-points li { margin-top: 7px; }
+    .node-points b { display: block; color: var(--c); font-weight: 600; }
+    .nw { white-space: nowrap; }
+    .eq { font-weight: 600; }
+    .edges { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+    .edges path { fill: none; stroke: var(--c); stroke-width: 1.4; transition: opacity .15s; }
+    .edges .related { stroke-dasharray: 4 4; stroke-width: 1.2; }
+    .edges polygon { fill: var(--c); stroke: none; transition: opacity .15s; }
+    #map.focusing .node:not(.on) { opacity: .32; }
+    #map.focusing .edges .edge:not(.on) { opacity: .15; }
+    .map-legend { margin: 24px 0 0; color: var(--muted); font: .76rem/1.6 var(--mono); }
+    .map-legend svg { width: 26px; height: 8px; margin-right: 6px; vertical-align: middle; overflow: visible; }
+    .map-legend path { fill: none; stroke: var(--muted); stroke-width: 1.4; }
+    .map-legend polygon { fill: var(--muted); }
+    .map-legend .k-label { margin-right: 18px; }
+    .papers li { scroll-margin-top: 24px; border-radius: 4px; }
+    .papers li:target { animation: found 2.2s ease-out; }
+    @keyframes found { 0%, 35% { background: color-mix(in srgb, var(--accent) 14%, transparent); box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 14%, transparent); } 100% { background: transparent; box-shadow: 0 0 0 8px transparent; } }
+    @media (max-width: 640px) {
+      /* The map is folded until the visitor asks for it (without JavaScript it stays visible) */
+      .js .map-toggle {
+        display: block; width: 100%; min-height: 44px; margin-top: 14px; padding: 8px 14px;
+        border: 1px solid var(--accent); border-radius: 6px; background: transparent; color: var(--accent);
+        font: 600 .9rem/1.4 var(--mono); cursor: pointer;
+      }
+      .map-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .js #map:not(.open) .map-body, .js #map:not(.open) .map-hint { display: none; }
+      .flow { grid-template-columns: 1fr; row-gap: 14px; }
+      .results { padding-left: 30px; }
+      .quad { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+      .quad .node { align-self: auto !important; }
+      .node.key { padding: 12px 11px 13px 12px; }
+      .eq { font-size: .93em; }
+      .quad .node { grid-area: auto !important; }
+      .quad .node:not(.method) { margin-left: 30px; }
+      .pair { grid-template-columns: 1fr; row-gap: 22px; }
+    }
+
     .education { list-style: none; padding: 0; margin: 0; }
     .education li { margin-bottom: 16px; }
+    .edu-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+    .edu-year { flex: none; color: var(--muted); font: .84rem/1.5 var(--mono); }
 
     footer { padding-top: 16px; border-top: 1px solid var(--line); font-size: .82rem; color: var(--muted); }
 
@@ -140,12 +228,14 @@
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
+      .node, .edges path, .edges polygon { transition: none; }
+      .papers li:target { animation: none; background: color-mix(in srgb, var(--accent) 10%, transparent); }
     }
     @media print {
       html, body { background: #fff; color: #000; }
       .wrap { padding: 0; max-width: none; }
-      nav, .theme-toggle { display: none; }
-      h1, h2, a, strong, .affiliation, .authors, .authors a, .authors strong, .venue strong, .year, .note, footer { color: #000; }
+      nav, .theme-toggle, #map { display: none; }
+      h1, h2, a, strong, .affiliation, .authors, .authors a, .authors strong, .venue strong, .year, .edu-year, .note, footer { color: #000; }
       header, footer { border-color: #999; }
       .papers li { break-inside: avoid; }
     }
@@ -158,7 +248,7 @@
     <p class="name-zh">Name in Chinese: <span lang="zh-Hans">徐豪辰</span></p>
     <p class="affiliation">Ph.D. Student in Computer Science and Engineering (since Fall 2025)<br>The Pennsylvania State University</p>
     <div class="links">
-      <a href="mailto:hpx5065@psu.edu">hpx5065@psu.edu</a>
+      <span class="email">hpx5065 at psu dot edu</span>
       <a href="https://scholar.google.com/citations?user=ooybAbcAAAAJ&amp;hl=en">Google Scholar</a>
       <!-- Add DBLP/ORCID profile and CV links here. -->
       <!-- Example: <a href="cv.pdf">CV</a> -->
@@ -166,6 +256,7 @@
   </header>
   <nav aria-label="Page sections">
     <a href="#about">About</a>
+    <a href="#map">Research Map</a>
     <a href="#papers">Papers</a>
     <a href="#education">Education</a>
     <button class="theme-toggle" type="button" hidden>
@@ -179,36 +270,93 @@
       <p>I am a Ph.D. student in Computer Science and Engineering at Penn State, where I am very fortunate to be advised by Prof. <a href="https://pwu.netlify.app/">Pei Wu</a>. My research interests lie in theoretical computer science, with an emphasis on computational complexity, quantum information, and mathematical optimization.</p>
       <p>I am particularly interested in quantum proof systems (especially <a href="https://complexityzoo.net/Complexity_Zoo:Q#qma2">QMA(2)</a> and <a href="https://complexityzoo.net/Complexity_Zoo:M#mipstar">MIP*</a>), nonlocal games, and the sum-of-squares (SoS) method.</p>
     </section>
+    <section id="map">
+      <h2>Research Map</h2>
+      <p class="map-intro">Two lines run through my work: verification with entangled provers (MIP*) and verification with unentangled quantum proofs (QMA(2)). <span class="map-hint">Numbers match the list of papers below.</span></p>
+      <button class="map-toggle" type="button" aria-expanded="false" aria-controls="map-body">Show Research Map</button>
+      <div class="map-body" id="map-body">
+      <div class="strand a">
+        <p class="strand-head"><span class="strand-name">Entangled provers</span><span class="strand-sub">MIP* and nonlocal games</span></p>
+        <div class="strand-body">
+          <div class="flow">
+            <a class="node method" id="n-tables" href="#p-mipre"><span class="node-kind">method</span><span class="node-head"><span class="node-num">[7]</span><span class="node-name">Finite arithmetic tables</span></span><span class="node-text">A new method that encodes RE-hardness as relations between finite tables, verified using Kazhdan&#39;s property (T)</span></a>
+            <div class="results">
+              <a class="node" id="n-mipre" href="#p-mipre"><span class="node-head"><span class="node-num">[7]</span><span class="node-name">MIP* = RE and MIP*<sub>0</sub> = Π<span class="supsub"><sup>0</sup><sub>2</sub></span></span></span><span class="node-text">A unified proof, avoiding recursive compression, of the seminal result of Ji, Natarajan, Vidick, Wright and Yuen (2020) and its zero-gap counterpart by Mousavi, Nezhadi and Yuen (2022)</span></a>
+              <a class="node" id="n-lin" href="#p-lin"><span class="node-head"><span class="node-num">[8]</span><span class="node-name">LIN-MIP* = RE</span></span><span class="node-text">Linear system games capture RE with a constant gap and perfect completeness, the case left open by Taller and Vidick (2025)</span><span class="node-text">Optimal communication, proving a conjecture of Natarajan and Zhang (2023)</span></a>
+            </div>
+          </div>
+          <p class="thread-label">Noisy entanglement</p>
+          <div class="pair">
+            <a class="node" id="n-noisy" href="#p-noisy"><span class="node-head"><span class="node-num">[1]</span><span class="node-name">Noisy MIP* = NEXP</span><span class="node-meta">JACM 2025</span></span><span class="node-text">Constant noise on the entanglement brings MIP* from RE down to <span class="nw">NEXP = MIP</span></span></a>
+            <a class="node" id="n-rigidity" href="#p-rigidity"><span class="node-head"><span class="node-num">[2]</span><span class="node-name">Rigidity under high noise</span></span><span class="node-text">Quantum values and rigidity of the CHSH and Magic Square games</span></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="strand b">
+        <p class="strand-head"><span class="strand-name">Unentangled proofs</span><span class="strand-sub">QMA(2). <span class="lbl">Methods:</span> de Finetti theorems, sum-of-squares.</span></p>
+        <div class="strand-body">
+          <div class="quad">
+            <a class="node method" id="n-argmax" href="#p-argmax"><span class="node-kind">method</span><span class="node-head"><span class="node-num">[3]</span><span class="node-name">Argmax principle</span></span><span class="node-text">A new rounding method for sum-of-squares over the sphere, unifying many earlier results</span></a>
+            <a class="node key" id="n-definetti" href="#p-definetti"><span class="node-head"><span class="node-num">[4]</span><span class="node-name">Optimal quantum de Finetti</span></span><ul class="node-points"><li><b>de Finetti bound</b>Improves Christandl, König, Mitchison and Renner (2007) from O(d²/N) to O(d/N), which is optimal</li><li><b>Refutes Watrous&#39;s disentangler conjecture (open since 2008)</b></li><li><b>First subexponential algorithms</b>General Best Separable State and trace-norm separability testing, in time <span class="nw">exp(Õ(√d / ε))</span></li></ul></a>
+            <a class="node key" id="n-locc" href="#p-locc"><span class="node-head"><span class="node-num">[6]</span><span class="node-name">de Finetti for full LOCC</span></span><ul class="node-points"><li><b>de Finetti bound</b>Error <span class="nw">O(√(log d / N))</span>, extending Brandão, Christandl and Yard (2011) from one-way to fully interactive LOCC</li><li><b>QMA(2) collapses under restricted measurements</b><span class="eq"><span class="nw">QMA<sup>LOCC</sup>(2)</span> <span class="nw">= QMA<sup>SEP</sup>(2)</span> <span class="nw">= QMA<sup>PPT</sup>(2)</span> <span class="nw">= QMA</span></span></li></ul></a>
+            <a class="node" id="n-puresuper" href="#p-puresuper"><span class="node-head"><span class="node-num">[5]</span><span class="node-name">PureSuperQMA = QMA</span></span><span class="node-text">Resolves a conjecture of Kamminga and Rudolph (2026)</span><span class="node-text">PureCLDM is QMA-complete</span></a>
+          </div>
+        </div>
+      </div>
+
+      <p class="map-legend" aria-hidden="true"><svg viewBox="0 0 26 8"><path d="M0 4H20"/><polygon points="26,4 18,0.5 18,7.5"/></svg><span class="k-label">builds on</span><svg viewBox="0 0 26 8"><path d="M0 4H26" stroke-dasharray="4 4"/></svg><span class="k-label">closely related</span></p>
+      </div>
+    </section>
     <section id="papers">
       <h2>Papers</h2>
       <p class="note">Authors are listed in alphabetical order (TCS convention).</p>
+      <!-- Oldest paper is [1], so numbers never change: the next paper goes on top as [9]. Use the same number on its map card. -->
       <ul class="papers">
-        <li>
+        <li id="p-lin">
+          <span class="num">[8]</span>
+          <a class="paper-title" href="https://arxiv.org/abs/2612.47756">LIN-MIP* = RE with Perfect Completeness and Optimal Communication</a>
+          <div class="authors"><strong>Haochen Xu</strong></div>
+          <div class="paper-links"><a href="https://arxiv.org/abs/2612.47756">arXiv:2612.47756</a><span class="year">2026</span></div>
+        </li>
+        <li id="p-mipre">
+          <span class="num">[7]</span>
+          <a class="paper-title" href="https://arxiv.org/abs/2612.47651">MIP* = RE and MIP*<sub>0</sub> = Π<span class="supsub"><sup>0</sup><sub>2</sub></span> without recursive compression</a>
+          <div class="authors"><a href="https://www.concordia.ca/faculty/honghao-fu.html">Honghao Fu</a>, <a href="https://tsdjh.github.io/">Minglong Qin</a>, <strong>Haochen Xu</strong>, <a href="https://penghuiyao.info/">Penghui Yao</a></div>
+          <div class="paper-links"><a href="https://arxiv.org/abs/2612.47651">arXiv:2612.47651</a><span class="year">2026</span></div>
+        </li>
+        <li id="p-locc">
+          <span class="num">[6]</span>
           <a class="paper-title" href="https://arxiv.org/abs/2612.22902">A Quantum de Finetti Theorem for Full LOCC</a>
           <div class="authors"><a href="https://granha.github.io/">Fernando Granha Jeronimo</a>, <a href="https://pwu.netlify.app/">Pei Wu</a>, <strong>Haochen Xu</strong></div>
           <div class="paper-links"><a href="https://arxiv.org/abs/2612.22902">arXiv:2612.22902</a><span class="year">2026</span></div>
         </li>
-        <li>
+        <li id="p-puresuper">
+          <span class="num">[5]</span>
           <a class="paper-title" href="https://arxiv.org/abs/2609.11854">PureSuperQMA(exp) = BellPureSymQMA(poly) = QMA via Dimension-Free Bosonic Argmax</a>
           <div class="authors"><a href="https://scholar.google.com/citations?user=2WZnF3cAAAAJ&amp;hl=en">William Gay</a>, <a href="https://granha.github.io/">Fernando Granha Jeronimo</a>, Lenny Liu, <a href="https://scholar.google.com/citations?user=yfrjdTIAAAAJ&amp;hl=en">Itai Leigh</a>, <a href="https://pwu.netlify.app/">Pei Wu</a>, <strong>Haochen Xu</strong></div>
           <div class="paper-links"><a href="https://arxiv.org/abs/2609.11854">arXiv:2609.11854</a><span class="year">2026</span></div>
         </li>
-        <li>
+        <li id="p-definetti">
+          <span class="num">[4]</span>
           <a class="paper-title" href="https://arxiv.org/abs/2608.02590">Optimal Quantum de Finetti Theorems via Argmax Rounding</a>
           <div class="authors"><a href="https://granha.github.io/">Fernando Granha Jeronimo</a>, <a href="https://pwu.netlify.app/">Pei Wu</a>, <strong>Haochen Xu</strong></div>
           <div class="paper-links"><a href="https://arxiv.org/abs/2608.02590">arXiv:2608.02590</a><span class="year">2026</span></div>
         </li>
-        <li>
+        <li id="p-argmax">
+          <span class="num">[3]</span>
           <a class="paper-title" href="https://arxiv.org/abs/2608.02594">An Argmax Principle for Sum-of-Squares Relaxations on the Sphere</a>
           <div class="authors"><a href="https://granha.github.io/">Fernando Granha Jeronimo</a>, <a href="https://pwu.netlify.app/">Pei Wu</a>, <strong>Haochen Xu</strong></div>
           <div class="paper-links"><a href="https://arxiv.org/abs/2608.02594">arXiv:2608.02594</a><span class="year">2026</span></div>
         </li>
-        <li>
+        <li id="p-rigidity">
+          <span class="num">[2]</span>
           <a class="paper-title" href="https://arxiv.org/abs/2509.20350">Nonlocal Games in the High-Noise Regime: Optimal Quantum Values and Rigidity</a>
           <div class="authors"><a href="https://www.concordia.ca/faculty/honghao-fu.html">Honghao Fu</a>, <a href="https://tsdjh.github.io/">Minglong Qin</a>, <strong>Haochen Xu</strong>, <a href="https://penghuiyao.info/">Penghui Yao</a></div>
           <div class="paper-links"><a href="https://arxiv.org/abs/2509.20350">arXiv:2509.20350</a><span class="year">2025</span></div>
         </li>
-        <li>
+        <li id="p-noisy">
+          <span class="num">[1]</span>
           <a class="paper-title" href="https://arxiv.org/abs/2312.04360">The Computational Advantage of MIP* Vanishes in the Presence of Noise</a>
           <div class="authors"><a href="https://yangjingdong.com/">Yangjing Dong</a>, <a href="https://www.concordia.ca/faculty/honghao-fu.html">Honghao Fu</a>, <a href="https://www.mit.edu/~anandn/">Anand Natarajan</a>, <a href="https://tsdjh.github.io/">Minglong Qin</a>, <strong>Haochen Xu</strong>, <a href="https://penghuiyao.info/">Penghui Yao</a></div>
           <div class="venue"><strong>Journal of the ACM (2025)</strong>; CCC 2024; QIP 2025</div>
@@ -219,9 +367,9 @@
     <section id="education">
       <h2>Education</h2>
       <ul class="education">
-        <li><strong>The Pennsylvania State University</strong><br><span class="affiliation">Ph.D. in Computer Science and Engineering (in progress)</span></li>
-        <li><strong>University of Chinese Academy of Sciences (UCAS)</strong><br><span class="affiliation">Master's Degree in Computer Science<br>Research Institute: Institute of Software, Chinese Academy of Sciences (ISCAS)<br>Advisor: <a href="https://people.ucas.ac.cn/~0049213">Yangjia Li</a></span></li>
-        <li><strong>Tsinghua University</strong><br><span class="affiliation">Bachelor's Degree in Computer Science and Technology<br>Thesis Advisor: <a href="https://www.cs.tsinghua.edu.cn/csen/info/1312/4395.htm">Mingsheng Ying</a></span></li>
+        <li><div class="edu-head"><strong>The Pennsylvania State University</strong><span class="edu-year">2025–present</span></div><span class="affiliation">Ph.D. in Computer Science and Engineering</span></li>
+        <li><div class="edu-head"><strong>University of Chinese Academy of Sciences (UCAS)</strong><span class="edu-year">2022–2025</span></div><span class="affiliation">Master's Degree in Computer Science<br>Research Institute: Institute of Software, Chinese Academy of Sciences (ISCAS)<br>Advisor: <a href="https://people.ucas.ac.cn/~0049213">Yangjia Li</a></span></li>
+        <li><div class="edu-head"><strong>Tsinghua University</strong><span class="edu-year">2018–2022</span></div><span class="affiliation">Bachelor's Degree in Computer Science and Technology<br>Thesis Advisor: <a href="https://www.cs.tsinghua.edu.cn/csen/info/1312/4395.htm">Mingsheng Ying</a></span></li>
       </ul>
     </section>
   </main>
@@ -251,6 +399,120 @@
       label();
     });
     if (mq && mq.addEventListener) mq.addEventListener("change", label);
+  })();
+</script>
+<script>
+  /* Research map: draw the links (method -> result as a bracket with arrows,
+     related papers as dashed lines) and highlight connected papers on hover/focus. */
+  (function () {
+    var map = document.getElementById("map");
+    if (!map) return;
+    /* [from, to, kind] — "builds": solid arrow; "related": dashed, no arrow */
+    var LINKS = [
+      ["n-tables", "n-mipre", "builds"], ["n-tables", "n-lin", "builds"],
+      ["n-noisy", "n-rigidity", "related"],
+      ["n-argmax", "n-puresuper", "builds"], ["n-argmax", "n-definetti", "builds"],
+      ["n-definetti", "n-locc", "related"]
+    ];
+    var NS = "http://www.w3.org/2000/svg";
+    var bodies = [].slice.call(map.querySelectorAll(".strand-body")).map(function (box) {
+      var svg = document.createElementNS(NS, "svg");
+      svg.setAttribute("class", "edges"); svg.setAttribute("aria-hidden", "true");
+      box.insertBefore(svg, box.firstChild);
+      return { box: box, svg: svg };
+    });
+    function f(v) { return v.toFixed(1); }
+    function rounded(pts, r) {   /* polyline with softly rounded corners */
+      var d = "M" + f(pts[0][0]) + " " + f(pts[0][1]);
+      for (var i = 1; i < pts.length - 1; i++) {
+        var a = pts[i - 1], b = pts[i], c = pts[i + 1];
+        var l1 = Math.hypot(b[0] - a[0], b[1] - a[1]), l2 = Math.hypot(c[0] - b[0], c[1] - b[1]);
+        var k = Math.min(r, l1 / 2, l2 / 2);
+        var p = [b[0] - (b[0] - a[0]) / l1 * k, b[1] - (b[1] - a[1]) / l1 * k];
+        var q = [b[0] + (c[0] - b[0]) / l2 * k, b[1] + (c[1] - b[1]) / l2 * k];
+        d += "L" + f(p[0]) + " " + f(p[1]) + "Q" + f(b[0]) + " " + f(b[1]) + " " + f(q[0]) + " " + f(q[1]);
+      }
+      var z = pts[pts.length - 1];
+      return d + "L" + f(z[0]) + " " + f(z[1]);
+    }
+    function route(a, b, kind) {
+      /* child to the right: elbow across the gap; child below: elbow down the left side */
+      if (b.x >= a.x + a.w - 2) {
+        var sx = a.x + a.w + 4, sy = a.y + a.h / 2, ex = b.x - 4, ey = b.y + b.h / 2;
+        if (Math.abs(sy - ey) < 2) return [[sx, sy], [ex, ey]];
+        var mx = sx + Math.max(10, (ex - sx) * 0.45);
+        return [[sx, sy], [mx, sy], [mx, ey], [ex, ey]];
+      }
+      if (b.y >= a.y + a.h - 2 && b.x > a.x + 18) {
+        var tx = a.x + 13;
+        return [[tx, a.y + a.h + 4], [tx, b.y + b.h / 2], [b.x - 4, b.y + b.h / 2]];
+      }
+      /* stacked, not indented: straight down between the boxes */
+      var cx = (Math.max(a.x, b.x) + Math.min(a.x + a.w, b.x + b.w)) / 2;
+      return [[cx, a.y + a.h + 4], [cx, b.y - 4]];
+    }
+    function draw() {
+      bodies.forEach(function (g) { while (g.svg.lastChild) g.svg.removeChild(g.svg.lastChild); });
+      LINKS.forEach(function (l) {
+        var A = document.getElementById(l[0]), B = document.getElementById(l[1]);
+        var g = bodies.filter(function (g) { return g.box.contains(A); })[0];
+        if (!A || !B || !g || !A.offsetWidth) return;   /* nothing to measure while folded */
+        var o = g.box.getBoundingClientRect();
+        function R(el) { var r = el.getBoundingClientRect(); return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height }; }
+        var pts = route(R(A), R(B), l[2]);
+        var grp = document.createElementNS(NS, "g");
+        grp.setAttribute("class", "edge"); grp.setAttribute("data-from", l[0]); grp.setAttribute("data-to", l[1]);
+        var path = document.createElementNS(NS, "path");
+        if (l[2] === "builds") {
+          var z = pts[pts.length - 1], y = pts[pts.length - 2], len = Math.hypot(z[0] - y[0], z[1] - y[1]);
+          var ux = (z[0] - y[0]) / len, uy = (z[1] - y[1]) / len, s = 6;
+          var tri = document.createElementNS(NS, "polygon");
+          tri.setAttribute("points", [z[0], z[1], z[0] - ux * s * 1.4 - uy * s * 0.7, z[1] - uy * s * 1.4 + ux * s * 0.7,
+                                      z[0] - ux * s * 1.4 + uy * s * 0.7, z[1] - uy * s * 1.4 - ux * s * 0.7].map(f).join(" "));
+          pts[pts.length - 1] = [z[0] - ux * s, z[1] - uy * s];
+          path.setAttribute("d", rounded(pts, 7));
+          grp.appendChild(path); grp.appendChild(tri);
+        } else {
+          path.setAttribute("d", rounded(pts, 7)); path.setAttribute("class", "related");
+          grp.appendChild(path);
+        }
+        g.svg.appendChild(grp);
+      });
+    }
+    function focus(node) {
+      var id = node.id, on = {};
+      on[id] = true;
+      map.classList.add("focusing");
+      [].forEach.call(map.querySelectorAll(".edge"), function (e) {
+        var hit = e.getAttribute("data-from") === id || e.getAttribute("data-to") === id;
+        e.classList.toggle("on", hit);
+        if (hit) { on[e.getAttribute("data-from")] = true; on[e.getAttribute("data-to")] = true; }
+      });
+      [].forEach.call(map.querySelectorAll(".node"), function (n) { n.classList.toggle("on", !!on[n.id]); });
+    }
+    function clear() { map.classList.remove("focusing"); }
+    [].forEach.call(map.querySelectorAll(".node"), function (n) {
+      n.addEventListener("mouseenter", function () { focus(n); });
+      n.addEventListener("mouseleave", function () { if (!map.contains(document.activeElement) || !document.activeElement.classList.contains("node")) clear(); });
+      n.addEventListener("focus", function () { focus(n); });
+      n.addEventListener("blur", clear);
+    });
+    var toggle = map.querySelector(".map-toggle");
+    function setOpen(open) {
+      map.classList.toggle("open", open);
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.textContent = (open ? "Hide" : "Show") + " Research Map";
+      draw();
+    }
+    toggle.addEventListener("click", function () { setOpen(!map.classList.contains("open")); });
+    [].forEach.call(document.querySelectorAll('a[href="#map"]'), function (a) {
+      a.addEventListener("click", function () { setOpen(true); });
+    });
+    if (location.hash === "#map") setOpen(true);
+    draw();
+    if ("ResizeObserver" in window) new ResizeObserver(draw).observe(map);
+    else window.addEventListener("resize", draw);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
   })();
 </script>
 </body>
